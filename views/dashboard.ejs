@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Dashboard</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <div class="container">
+    <h2>Welcome, <%= user.username %></h2>
+    <form id="locationForm">
+      <button type="button" onclick="sendLocation()">Send My Location</button>
+    </form>
+    <p id="result">
+      <% if (user.location) { %>
+        📍 Last Saved Location: <%= user.location.lat %>, <%= user.location.lng %>
+      <% } %>
+    </p>
+    <a href="/logout">Logout</a>
+  </div>
+
+<script>
+async function sendLocation(){
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(async (pos)=>{
+      const res = await fetch("/send-location", {
+        method:"POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ lat: pos.coords.latitude, lng: pos.coords.longitude })
+      });
+      const data = await res.json();
+      document.getElementById("result").innerText = JSON.stringify(data, null, 2);
+    }, ()=> alert("Location denied"));
+  } else {
+    alert("Geolocation not supported");
+  }
+}
+</script>
+</body>
+</html>
